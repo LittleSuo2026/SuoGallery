@@ -2,6 +2,10 @@
 
 Current version: 0.1.0
 
+**[Live demo](https://littlesuo2026.github.io/SuoGallery/)** · [Browser and consistency acceptance evidence](docs/browser-validation.md).
+
+For sensitive assets, prefer running locally on a dedicated browser origin. The public Pages demo shares its browser origin with other project pages on this GitHub account; browser local storage is not a security vault or a permanent backup.
+
 A lightweight, dependency-free visual review board. Import images into a local
 browser library, organize review status and tags, select two images for a visual
 comparison, and export a record of your work.
