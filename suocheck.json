@@ -1,7 +1,7 @@
 {
   "version": 1,
   "impact": [
-    {"id": "review-workspace-docs", "watch": ["app.js","core.js","index.html"], "require": ["README.md","CHANGELOG.md"], "message": "Review user-facing documentation when the visual workspace changes."}
+    {"id": "review-workspace-docs", "watch": ["app.js","core.js","index.html","backup.js","vendor/fflate.js"], "require": ["README.md","CHANGELOG.md"], "message": "Review user-facing documentation when the visual workspace changes."}
   ],
   "equal": [
     {"id": "readme-version", "left": {"file": "core.js", "pattern": "^\\s*const VERSION = '([0-9.]+)';$"}, "right": {"file": "README.md", "pattern": "^Current version: ([0-9.]+)$"}},
@@ -11,6 +11,9 @@
   "exists":[
     {"id":"entry","path":"index.html"},
     {"id":"styles","path":"styles.css"},
-    {"id":"workspace","path":"app.js"}
+    {"id":"workspace","path":"app.js"},
+    {"id":"backup","path":"backup.js"},
+    {"id":"archive-library","path":"vendor/fflate.js"},
+    {"id":"archive-license","path":"vendor/fflate.LICENSE.txt"}
   ]
 }

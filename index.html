@@ -9,6 +9,8 @@
   <title>SuoGallery — Local visual workspace</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="core.js"></script>
+  <script defer src="vendor/fflate.js"></script>
+  <script defer src="backup.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -29,8 +31,11 @@
         <div class="privacy">
           <span class="privacy-icon" aria-hidden="true">◉</span><div><strong>Local only</strong><p>Images stay in this browser. Nothing is uploaded.</p><span class="stored" id="storage-size">0 B in library</span></div>
         </div>
+        <button class="text-button sidebar-clear" id="backup-button" type="button" disabled>Back up whole library</button>
+        <button class="text-button sidebar-clear" id="restore-button" type="button" disabled>Restore backup (empty library)</button>
+        <input type="file" id="backup-input" accept=".zip,application/zip" hidden>
         <button class="text-button sidebar-clear" id="clear-button" type="button" disabled>Clear library</button>
-        <p class="version">SuoGallery <span id="version">0.1.0</span></p>
+        <p class="version">SuoGallery <span id="version">0.2.0</span></p>
       </div>
     </aside>
 

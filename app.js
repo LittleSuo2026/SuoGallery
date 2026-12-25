@@ -1,7 +1,7 @@
 /* SuoGallery local-only UI. Never insert untrusted text as HTML. */
 (function () {
   'use strict';
-  const C = window.SuoGalleryCore;
+  const C = window.SuoGalleryCore, B = window.SuoGalleryBackup;
   const $ = id => document.getElementById(id);
   const dbName = 'suogallery-local-v1';
   const storeName = 'assets';
@@ -100,6 +100,8 @@
     }
     $('storage-size').textContent = C.formatBytes(bytes) + ' in library';
     $('clear-button').disabled = busy || !db || !assets.length;
+    $('backup-button').disabled = busy || !db || !assets.length;
+    $('restore-button').disabled = busy || !db || !!assets.length;
     $('import-button').disabled = busy || !db;
     $('drop-import').disabled = busy || !db;
   }
@@ -241,13 +243,16 @@
     const files = Array.from(fileList || []);
     if (!files.length) return;
     setBusy(true);
-    let count = 0;
+    let count = 0, duplicates = 0;
     const errors = [];
+    const hashes = new Map();
     try {
       for (let i = 0; i < files.length; i++) {
         displayMessage('Importing ' + (i + 1) + ' of ' + files.length + '…');
         try {
           const asset = await readAsset(files[i]);
+          // Hash only equal-size candidates, including old v0.1 records with no hash.
+          if (await B.isExactDuplicate(asset, assets, hashes)) { duplicates++; continue; }
           await transact('readwrite', store => store.add(asset));
           assets.push(asset);
           count++;
@@ -261,7 +266,7 @@
         $('search-input').value = '';
         $('tag-filter').value = '';
       }
-      const note = count + ' of ' + files.length + ' image' + (files.length === 1 ? '' : 's') + ' imported locally.';
+      const note = count + ' of ' + files.length + ' image' + (files.length === 1 ? '' : 's') + ' imported locally.' + (duplicates ? ' ' + duplicates + ' exact duplicate(s) skipped; existing review details kept.' : '');
       const details = errors.length ? ' ' + errors.slice(0, 3).join(' · ') + (errors.length > 3 ? ' · ' + (errors.length - 3) + ' more error(s).' : '') : '';
       displayMessage(note + details, errors.length > 0);
     } finally { setBusy(false); }
@@ -366,6 +371,55 @@
     document.body.append(anchor); anchor.click(); anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
+  async function exportBackup() {
+    if (busy || !db || !assets.length) return;
+    setBusy(true);
+    try {
+      const records = await transact('readonly', store => store.getAll());
+      displayMessage('Preparing whole-library backup…');
+      const data = await B.makeBackup(records);
+      download(new Blob([data], { type: 'application/zip' }), 'suogallery-backup-' + dateFile() + '.zip');
+      displayMessage('Backup downloaded: ' + records.length + ' images and review metadata. Keep the ZIP somewhere safe.');
+    } catch (e) { displayMessage('Backup failed: ' + readableError(e), true); }
+    finally { setBusy(false); }
+  }
+  function restoreAtomically(records) {
+    return new Promise((resolve, reject) => {
+      if (!db) return reject(new Error('Local library is not ready.'));
+      const tx = db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      let reason;
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(reason || tx.error || new Error('Restore aborted; no records were added.'));
+      const count = store.count();
+      count.onsuccess = () => {
+        if (count.result !== 0) { reason = new Error('Restore requires an empty library; existing records were not changed.'); tx.abort(); return; }
+        try { for (const record of records) store.add(record); }
+        catch (e) { reason = e; tx.abort(); }
+      };
+    });
+  }
+  async function restoreBackup(file) {
+    if (!file || busy || !db || assets.length) return;
+    setBusy(true);
+    try {
+      if (file.size > B.MAX_ARCHIVE_BYTES) throw new Error('Backup archive exceeds the size limit.');
+      displayMessage('Checking backup checksums and image data…');
+      const records = await B.parseBackup(new Uint8Array(await file.arrayBuffer()));
+      for (const asset of records) {
+        const url = URL.createObjectURL(asset.blob);
+        try {
+          const image = await loadImage(url);
+          if (image.naturalWidth !== asset.width || image.naturalHeight !== asset.height) throw new Error('Backup image dimensions do not match.');
+        } finally { URL.revokeObjectURL(url); }
+      }
+      if (!window.confirm('Restore ' + records.length + ' images and their review metadata into this empty library?')) { displayMessage('Restore canceled.'); return; }
+      await restoreAtomically(records);
+      assets = records; selected.clear(); statusFilter = 'all'; $('search-input').value = ''; $('tag-filter').value = '';
+      displayMessage('Restored ' + records.length + ' images with review details.');
+    } catch (e) { displayMessage('Restore failed: ' + readableError(e), true); }
+    finally { setBusy(false); }
+  }
   function currentScope() { return C.exportScope(assets, visibleAssets, selected); }
   function exportMetadata() {
     if (busy) return;
@@ -468,6 +522,11 @@
     selected.clear();
     for (const card of $('asset-grid').children) setCardSelection(card, card.querySelector('input'), card.dataset.assetId);
     updateSelection();
+  });
+  $('backup-button').addEventListener('click', () => void exportBackup());
+  $('restore-button').addEventListener('click', () => { if (!busy && db && !assets.length) $('backup-input').click(); });
+  $('backup-input').addEventListener('change', event => {
+    const file = event.target.files[0]; event.target.value = ''; void restoreBackup(file);
   });
   $('clear-button').addEventListener('click', () => void clearLibrary());
   $('compare-button').addEventListener('click', openCompare);

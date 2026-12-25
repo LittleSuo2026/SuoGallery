@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0]
+
+- Export whole-library ZIP backups with original image bytes and review records.
+- Restore only to an empty library after bounded archive, checksum, metadata
+  and image validation; commit all restored records atomically.
+- Skip exact byte-identical imports while preserving existing review details,
+  including v0.1.0 records.
+- Vendor the pinned MIT fflate 0.8.4 ZIP library; no remote runtime dependency.
+
 ## [0.1.0]
 
 - Import local supported images by selection or drag and drop.
