@@ -7,11 +7,11 @@
   <meta name="description" content="A private, local-first workspace for reviewing and organizing visual assets.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file:; img-src 'self' blob: data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>SuoGallery — Local visual workspace</title>
-  <link rel="stylesheet" href="styles.css?v=0.2.1">
-  <script defer src="core.js?v=0.2.1"></script>
+  <link rel="stylesheet" href="styles.css?v=0.2.2">
+  <script defer src="core.js?v=0.2.2"></script>
   <script defer src="vendor/fflate.js?v=0.8.4"></script>
-  <script defer src="backup.js?v=0.2.1"></script>
-  <script defer src="app.js?v=0.2.1"></script>
+  <script defer src="backup.js?v=0.2.2"></script>
+  <script defer src="app.js?v=0.2.2"></script>
 </head>
 <body>
   <div class="shell">
@@ -35,13 +35,13 @@
         <button class="text-button sidebar-clear" id="restore-button" type="button" disabled>Restore backup (empty library)</button>
         <input type="file" id="backup-input" accept=".zip,application/zip" hidden>
         <button class="text-button sidebar-clear" id="clear-button" type="button" disabled>Clear library</button>
-        <p class="version">SuoGallery <span id="version">0.2.1</span></p>
+        <p class="version">SuoGallery <span id="version">0.2.2</span></p>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <span class="breadcrumb">Workspace <span aria-hidden="true">/</span> Library</span>
+        <nav class="breadcrumb" aria-label="Project navigation"><a class="project-home" href="https://littlesuo2026.github.io/#projects"><span aria-hidden="true">←</span> Qiusuo · 求索</a><span aria-hidden="true">/</span> Library</nav>
         <span class="local-badge"><i></i> Local-first</span>
       </header>
       <section class="hero" aria-labelledby="page-title">

@@ -1,8 +1,8 @@
 # SuoGallery
 
-Current version: 0.2.1
+Current version: 0.2.2
 
-**[Live demo](https://littlesuo2026.github.io/SuoGallery/)** · [Browser and consistency acceptance evidence](docs/browser-validation.md).
+**[Live demo](https://littlesuo2026.github.io/SuoGallery/)** · [Qiusuo project home](https://littlesuo2026.github.io/#projects) · [Browser and consistency acceptance evidence](docs/browser-validation.md).
 
 For sensitive assets, prefer running locally on a dedicated browser origin. The public Pages demo shares its browser origin with other project pages on this GitHub account; browser local storage is not a security vault or a permanent backup.
 

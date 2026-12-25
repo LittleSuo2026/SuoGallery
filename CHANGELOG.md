@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.2]
+
+- Connect the visual workspace to the Qiusuo project home through a visible return link.
+
 ## [0.2.1]
 
 - Version static asset URLs to prevent stale cached scripts after site upgrades.

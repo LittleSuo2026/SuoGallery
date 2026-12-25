@@ -1,7 +1,7 @@
 /* SuoGallery pure data and export helpers. Shared by browser and Node tests. */
 (function (global) {
   'use strict';
-  const VERSION = '0.2.1';
+  const VERSION = '0.2.2';
   const STATUSES = ['draft', 'approved', 'archived'];
   const names = { draft: 'Draft', approved: 'Approved', archived: 'Archived' };
   const MAX_FILE_BYTES = 30 * 1024 * 1024;
