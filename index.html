@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102038">
+  <meta name="description" content="A private, local-first workspace for reviewing and organizing visual assets.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file:; img-src 'self' blob: data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SuoGallery — Local visual workspace</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="core.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Gallery navigation">
+      <a href="#" class="brand" aria-label="SuoGallery home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4.5 9.5 16 3l11.5 6.5v13L16 29 4.5 22.5z" stroke="currentColor" stroke-width="1.8"/><path d="m5 10 11 6.4L27 10M16 16.4V29" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="8.4" r="1.8" fill="#F1C36C"/></svg></span>
+        <span><strong>SuoGallery</strong><small>Visual workspace</small></span>
+      </a>
+      <div class="nav-label">LIBRARY</div>
+      <nav id="status-nav">
+        <button type="button" class="nav-item active" data-status="all" aria-pressed="true"><span class="nav-icon" aria-hidden="true">▦</span><span>All assets</span><span class="nav-count" id="nav-all">0</span></button>
+        <button type="button" class="nav-item" data-status="draft" aria-pressed="false"><span class="status-dot draft" aria-hidden="true"></span><span>Drafts</span><span class="nav-count" id="nav-draft">0</span></button>
+        <button type="button" class="nav-item" data-status="approved" aria-pressed="false"><span class="status-dot approved" aria-hidden="true"></span><span>Approved</span><span class="nav-count" id="nav-approved">0</span></button>
+        <button type="button" class="nav-item" data-status="archived" aria-pressed="false"><span class="status-dot archived" aria-hidden="true"></span><span>Archived</span><span class="nav-count" id="nav-archived">0</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy">
+          <span class="privacy-icon" aria-hidden="true">◉</span><div><strong>Local only</strong><p>Images stay in this browser. Nothing is uploaded.</p><span class="stored" id="storage-size">0 B in library</span></div>
+        </div>
+        <button class="text-button sidebar-clear" id="clear-button" type="button" disabled>Clear library</button>
+        <p class="version">SuoGallery <span id="version">0.1.0</span></p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <span class="breadcrumb">Workspace <span aria-hidden="true">/</span> Library</span>
+        <span class="local-badge"><i></i> Local-first</span>
+      </header>
+      <section class="hero" aria-labelledby="page-title">
+        <div><p class="eyebrow">VISUAL ASSET REVIEW</p><h1 id="page-title">Make space for ideas.</h1><p class="hero-copy">Collect, organize and compare your visual assets, then take a clear record of what you chose.</p></div>
+        <button class="button primary" id="import-button" type="button" disabled><span aria-hidden="true">＋</span> Import images</button>
+      </section>
+      <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/gif,.png,.jpg,.jpeg,.webp,.gif" multiple hidden>
+      <section class="stats" aria-label="Library overview">
+        <div class="stat"><span class="stat-label">Total assets</span><strong id="stat-all">0</strong><span class="stat-foot">All your work</span></div>
+        <div class="stat"><span class="stat-label"><i class="status-dot draft"></i> In review</span><strong id="stat-draft">0</strong><span class="stat-foot">Draft status</span></div>
+        <div class="stat"><span class="stat-label"><i class="status-dot approved"></i> Approved</span><strong id="stat-approved">0</strong><span class="stat-foot">Ready to use</span></div>
+        <div class="stat"><span class="stat-label"><i class="status-dot archived"></i> Archived</span><strong id="stat-archived">0</strong><span class="stat-foot">Kept for reference</span></div>
+      </section>
+
+      <section class="library" aria-labelledby="library-title">
+        <div class="section-heading"><div><h2 id="library-title">All assets</h2><p id="result-count">Loading local library…</p></div>
+          <div class="section-tools">
+            <button class="button secondary" id="metadata-button" type="button" disabled><span aria-hidden="true">↗</span> Metadata</button>
+            <button class="button secondary" id="sheet-button" type="button" disabled><span aria-hidden="true">▤</span> Contact sheet</button>
+          </div>
+        </div>
+        <div class="filters">
+          <label class="search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr-only">Search assets</span><input id="search-input" type="search" placeholder="Search names or tags…" autocomplete="off"></label>
+          <label class="select-label"><span class="sr-only">Filter by tag</span><select id="tag-filter"><option value="">All tags</option></select></label>
+          <label class="select-label"><span class="sr-only">Sort assets</span><select id="sort-filter"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option><option value="largest">Largest first</option></select></label>
+          <button class="text-button select-all" id="select-all" type="button" disabled>Select visible</button>
+        </div>
+        <div class="selection-bar" id="selection-bar" hidden>
+          <div><strong id="selection-count">0 selected</strong><span id="selection-hint"></span></div>
+          <div class="selection-actions"><button type="button" class="button secondary compact" id="clear-selection">Deselect</button><button type="button" class="button primary compact" id="compare-button" disabled>Compare two</button></div>
+        </div>
+        <div class="dropzone" id="dropzone">
+          <div class="drop-inner"><span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="8" y="9" width="32" height="29" rx="4" stroke="currentColor" stroke-width="2"/><path d="m10 32 9-10 7 7 5-5 9 9M29 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M39 2v12m-6-6h12" stroke="#C38B37" stroke-width="2.5" stroke-linecap="round"/></svg></span><div><h3>Drop images here</h3><p>PNG, JPEG, WebP or GIF · up to 30 MB each</p></div><button class="button secondary" id="drop-import" type="button" disabled>Browse files</button></div>
+        </div>
+        <div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
+        <div id="asset-grid" class="asset-grid" aria-label="Visual assets"></div>
+        <div class="empty" id="empty-state"><h3>Your library is empty</h3><p>Import your first images to start reviewing them locally.</p></div>
+      </section>
+      <footer class="footer">Local originals, review metadata and exports. <span>Built for a focused creative workflow.</span></footer>
+    </main>
+  </div>
+
+  <dialog id="edit-dialog" class="dialog" aria-labelledby="edit-title">
+    <form method="dialog" id="edit-form">
+      <div class="dialog-header"><div><p class="eyebrow">ASSET DETAILS</p><h2 id="edit-title">Review image</h2></div><button type="button" class="icon-button" id="edit-close" aria-label="Close asset details">×</button></div>
+      <div class="edit-layout">
+        <div class="edit-preview"><img id="edit-image" alt=""><p id="edit-image-info"></p></div>
+        <div class="edit-fields">
+          <label for="edit-name">Display name</label><input id="edit-name" maxlength="100" required autocomplete="off">
+          <label for="edit-tags">Tags <span>comma separated, up to 12</span></label><input id="edit-tags" maxlength="400" autocomplete="off" placeholder="Illustration, cover, concept">
+          <label for="edit-status">Review status</label><select id="edit-status"><option value="draft">Draft</option><option value="approved">Approved</option><option value="archived">Archived</option></select>
+          <p class="form-note" id="edit-original"></p><p class="form-note">Rename and review without changing the original image bytes.</p>
+          <p id="edit-error" role="alert" class="error-text" hidden></p>
+        </div>
+      </div>
+      <div class="dialog-footer"><button type="button" class="button danger" id="remove-button">Remove image</button><div><button type="button" class="button secondary" id="edit-cancel">Cancel</button><button type="submit" class="button primary" id="edit-save">Save changes</button></div></div>
+    </form>
+  </dialog>
+
+  <dialog id="compare-dialog" class="dialog compare-dialog" aria-labelledby="compare-title">
+    <div class="dialog-header"><div><p class="eyebrow">SIDE BY SIDE</p><h2 id="compare-title">Compare selected assets</h2></div><button type="button" class="icon-button" id="compare-close" aria-label="Close comparison">×</button></div>
+    <p class="compare-note">The original aspect ratios are preserved; the images are not modified.</p>
+    <div id="compare-grid" class="compare-grid"></div>
+    <div class="dialog-footer"><p class="form-note">Choose a different pair from your library.</p><div><button type="button" class="button primary" id="compare-done">Done</button></div></div>
+  </dialog>
+  <noscript><p class="noscript">SuoGallery needs JavaScript to organize images locally.</p></noscript>
+</body>
+</html>

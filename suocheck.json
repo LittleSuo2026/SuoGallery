@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "impact": [
+    {"id": "review-workspace-docs", "watch": ["app.js","core.js","index.html"], "require": ["README.md","CHANGELOG.md"], "message": "Review user-facing documentation when the visual workspace changes."}
+  ],
+  "equal": [
+    {"id": "readme-version", "left": {"file": "core.js", "pattern": "^\\s*const VERSION = '([0-9.]+)';$"}, "right": {"file": "README.md", "pattern": "^Current version: ([0-9.]+)$"}},
+    {"id": "changelog-version", "left": {"file": "core.js", "pattern": "^\\s*const VERSION = '([0-9.]+)';$"}, "right": {"file": "CHANGELOG.md", "pattern": "\\A# Changelog\\s*\\n## \\[([0-9.]+)\\]"}},
+    {"id": "page-version", "left": {"file": "core.js", "pattern": "^\\s*const VERSION = '([0-9.]+)';$"}, "right": {"file":"index.html","pattern":"<span id=\"version\">([0-9.]+)</span>"}}
+  ],
+  "exists":[
+    {"id":"entry","path":"index.html"},
+    {"id":"styles","path":"styles.css"},
+    {"id":"workspace","path":"app.js"}
+  ]
+}
