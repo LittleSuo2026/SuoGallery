@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1]
+
+- Version static asset URLs to prevent stale cached scripts after site upgrades.
+
 ## [0.2.0]
 
 - Export whole-library ZIP backups with original image bytes and review records.

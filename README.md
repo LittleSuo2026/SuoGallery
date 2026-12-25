@@ -1,6 +1,6 @@
 # SuoGallery
 
-Current version: 0.2.0
+Current version: 0.2.1
 
 **[Live demo](https://littlesuo2026.github.io/SuoGallery/)** · [Browser and consistency acceptance evidence](docs/browser-validation.md).
 
@@ -88,7 +88,8 @@ node --check backup.js
 
 Two synthetic geometric PNG fixtures in `tests/fixtures/` are included solely
 for manually trying the import/compare/export workflow; they contain no private
-or sourced imagery. No build step is necessary.
+or sourced imagery. No build step is necessary. Static asset URLs use explicit version queries so
+updated pages do not rely on stale browser-cached scripts.
 
 MIT licensed.
 
